@@ -1,5 +1,6 @@
 import os
 import sys
+import secrets
 import logging
 from sqlalchemy import create_engine, Column, Integer, String, DateTime, Boolean, Text, ForeignKey, Float, MetaData, Table
 from datetime import datetime
@@ -17,6 +18,8 @@ load_dotenv()
 
 # Получаем URL базы данных из переменных окружения
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///health_bot.db")
+# Пароль первого админа задаётся через INIT_ADMIN_PASSWORD; если не задан, генерируется случайный
+INIT_ADMIN_PASSWORD = os.getenv("INIT_ADMIN_PASSWORD") or secrets.token_urlsafe(16)
 
 # Создаем движок для работы с базой данных
 engine = create_engine(DATABASE_URL)
@@ -175,7 +178,7 @@ def update_admin_users_table():
             logger.info("Таблица admin_users создана")
             
             # Добавляем админа по умолчанию
-            conn.execute(sa.text("INSERT INTO admin_users (username, password, is_active) VALUES ('admin', '123', 1)"))
+            conn.execute(sa.text("INSERT INTO admin_users (username, password, is_active) VALUES ('admin', :pwd, 1)"), {"pwd": INIT_ADMIN_PASSWORD})
             logger.info("Добавлен пользователь admin по умолчанию")
         else:
             # Проверяем наличие колонок
@@ -186,8 +189,8 @@ def update_admin_users_table():
                 logger.info("Колонка password добавлена в таблицу admin_users")
                 
                 # Обновляем пароль по умолчанию для всех существующих записей
-                conn.execute(sa.text("UPDATE admin_users SET password = '123' WHERE password IS NULL"))
-                logger.info("Пароль по умолчанию '123' установлен для всех существующих админов")
+                conn.execute(sa.text("UPDATE admin_users SET password = :pwd WHERE password IS NULL"), {"pwd": INIT_ADMIN_PASSWORD})
+                logger.info("Пароль по умолчанию (INIT_ADMIN_PASSWORD) установлен для всех существующих админов")
             
             if 'is_active' not in columns:
                 conn.execute(sa.text('ALTER TABLE admin_users ADD COLUMN is_active BOOLEAN DEFAULT 1'))

@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, Blueprint
 from functools import wraps
 import os
+import secrets
 from datetime import datetime, timedelta
 import calendar
 from sqlalchemy import func, extract, text
@@ -85,7 +86,7 @@ app.config['ADMIN_API_KEY'] = os.getenv("ADMIN_API_KEY", "admin_secret_key")
 
 # Данные для авторизации из .env файла
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "123")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD") or secrets.token_urlsafe(16)
 
 # Путь к файлу конфигурации бота
 BOT_CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bot_config.json')
