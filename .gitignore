@@ -122,3 +122,6 @@ Thumbs.db
 config.json
 .env
 .env1.txt
+# Local databases: keep outside the repository
+*.db
+*.sqlite
